@@ -1,21 +1,26 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { AUTH_UNAUTHORIZED_EVENT, getStoredToken } from '../auth/authStorage'
+import { getApiBaseUrlSync, resolveApiBaseUrl } from './apiConfig'
 
 /**
  * Shared Axios client for the Inventory Management System.
- * 
- * - Base URL is set to '/api/v1', which is proxied by Vite to http://localhost:8080 during development.
+ *
+ * - Uses '/api/v1' (Vite proxy) in browser dev mode and resolves the dynamic
+ *   loopback URL from Tauri IPC when packaged as a desktop application.
  * - Attaches the persisted Spring Security JWT when one is available.
- * - Does NOT implement fake users, fake login, or fake roles.
  */
 export const axiosClient = axios.create({
-  baseURL: '/api/v1',
+  baseURL: getApiBaseUrlSync(),
   // Axios selects JSON for object bodies; the browser supplies the boundary for FormData.
   timeout: 15000,
 })
 
 axiosClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
+  async (config: InternalAxiosRequestConfig) => {
+    const resolvedBaseUrl = await resolveApiBaseUrl()
+    config.baseURL = resolvedBaseUrl
+    axiosClient.defaults.baseURL = resolvedBaseUrl
+
     const token = getStoredToken()
     if (token) {
       config.headers.Authorization = `Bearer ${token}`

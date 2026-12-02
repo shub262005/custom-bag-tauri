@@ -1,24 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
 import {
-  ArrowRight,
-  Backpack,
-  Box,
   Briefcase,
-  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
-  Layers,
   MapPin,
-  Palette,
   Phone,
-  Shapes,
   Store,
   Tag,
-  Type,
-  Upload,
 } from 'lucide-react'
 import heroImage from '../assets/storefront-hero.jpg'
 import heroTravel from '../assets/hero-travel.jpg'
@@ -26,7 +16,8 @@ import heroAccessories from '../assets/hero-accessories.jpg'
 import heroRainwear from '../assets/hero-rainwear.jpg'
 import { storefrontApi } from '../api/storefrontApi'
 import { storefrontConfig } from '../config/storefrontConfig'
-import { useAuth } from '../hooks/useAuth'
+import { ExternalLink } from '../components/common/ExternalLink'
+import { useOnlineStatus } from '../hooks/useOnlineStatus'
 
 const heroSlides = [
   { src: heroImage, alt: 'Backpacks and a travel duffel arranged in a bright studio', label: 'Bags & backpacks', detail: 'Work · School · Everyday' },
@@ -45,15 +36,6 @@ const brandLogoByName: Record<string, string> = {
   duckback: '/brands/duckback.webp',
 }
 
-function DesignLink({ children, className }: { children: React.ReactNode; className: string }) {
-  const { user } = useAuth()
-  const canDesign = user?.role === 'CUSTOMER' || user?.role === 'ADMIN' || user?.role === 'INVENTORY_MANAGER'
-
-  if (canDesign) return <Link to="/custom-bag" className={className}>{children}</Link>
-  if (user) return <Link to="/dashboard" className={className}>Return to dashboard</Link>
-  return <Link to="/login" state={{ from: { pathname: '/custom-bag' } }} className={className}>{children}</Link>
-}
-
 function DataMessage({ children }: { children: React.ReactNode }) {
   return <p className="col-span-full rounded-lg border border-slate-200 bg-white px-5 py-6 text-center text-sm text-slate-600">{children}</p>
 }
@@ -66,6 +48,7 @@ function BrandMark({ name }: { name: string }) {
 
 export function CustomerHomePage() {
   const [activeHeroSlide, setActiveHeroSlide] = useState(0)
+  const online = useOnlineStatus()
   const brandsQuery = useQuery({ queryKey: ['storefront', 'brands'], queryFn: storefrontApi.getBrands })
   const categoriesQuery = useQuery({ queryKey: ['storefront', 'categories'], queryFn: storefrontApi.getCategories })
 
@@ -88,7 +71,7 @@ export function CustomerHomePage() {
             </h1>
             <p className="mt-2 text-xs font-medium text-accent-700">{storefrontConfig.establishedText}</p>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
-              {storefrontConfig.storeName} is a physical retail shop in Solapur where customers can explore trusted luggage brands, compare products in person, and consult on custom bag requests. {storefrontConfig.tagline}
+              {storefrontConfig.storeName} is a physical retail shop where customers can explore trusted luggage brands, compare products in person, and find bags for every journey. {storefrontConfig.tagline}
             </p>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -100,28 +83,28 @@ export function CustomerHomePage() {
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-medium text-slate-500">Address</p>
                     {storefrontConfig.mapsUrl && (
-                      <a
+                      <ExternalLink
                         href={storefrontConfig.mapsUrl}
-                        target="_blank"
-                        rel="noreferrer"
                         className="inline-flex items-center gap-1 rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 transition-colors hover:bg-brand-100 hover:text-brand-900 shrink-0"
                         title="Open shop location in Google Maps"
                       >
                         <MapPin className="h-3 w-3" />
-                        <span>Open in Maps</span>
-                      </a>
+                        <span>{online ? 'Open in Maps' : 'Maps (Offline)'}</span>
+                      </ExternalLink>
                     )}
                   </div>
                   {storefrontConfig.address ? (
-                    <a
-                      href={storefrontConfig.mapsUrl || '#'}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 block text-sm font-medium text-slate-900 hover:text-brand-700 transition-colors leading-snug"
-                      title="Open shop location in Google Maps"
-                    >
-                      {storefrontConfig.address}
-                    </a>
+                    storefrontConfig.mapsUrl ? (
+                      <ExternalLink
+                        href={storefrontConfig.mapsUrl}
+                        className="mt-1 block text-sm font-medium text-slate-900 hover:text-brand-700 transition-colors leading-snug"
+                        title="Open shop location in Google Maps"
+                      >
+                        {storefrontConfig.address}
+                      </ExternalLink>
+                    ) : (
+                      <p className="mt-1 text-sm font-medium text-slate-900 leading-snug">{storefrontConfig.address}</p>
+                    )
                   ) : (
                     <p className="mt-1 text-sm text-slate-600">Contact the store for location details</p>
                   )}
@@ -153,12 +136,6 @@ export function CustomerHomePage() {
                   <p className="mt-1 text-sm text-slate-700">{storefrontConfig.businessHours ?? 'Contact the store for opening hours'}</p>
                 </div>
               </div>
-            </div>
-
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <DesignLink className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-brand-800 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500">
-                Design Your Bag <ArrowRight className="h-4 w-4" />
-              </DesignLink>
             </div>
           </div>
         </div>
@@ -292,60 +269,17 @@ export function CustomerHomePage() {
         </div>
       </section>
 
-      <section className="border-b border-brand-950 bg-brand-950 py-14 text-white sm:py-16" aria-labelledby="custom-title">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div>
-            <p className="text-xs font-semibold text-accent-400 uppercase tracking-wide">Bespoke Orders</p>
-            <h2 id="custom-title" className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Create a Bag That&apos;s Yours
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">
-              Choose a style, shape the details and preview your idea in 3D before sending it to the store for review.
-            </p>
-            <ul className="mt-6 grid gap-x-6 gap-y-3 text-sm font-medium text-slate-300 sm:grid-cols-2">
-              {['Choose a bag style', 'Customize colors & material', 'Add pockets & features', 'Upload a logo', 'Add personalized text', 'Preview your design in 3D'].map((feature) => (
-                <li key={feature} className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-accent-400 shrink-0" />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-            <DesignLink className="mt-8 inline-flex items-center justify-center gap-2 rounded-lg bg-accent-400 px-5 py-2.5 text-sm font-semibold text-brand-950 shadow-xs hover:bg-accent-300 transition-colors">
-              Open 3D Bag Designer <ArrowRight className="h-4 w-4" />
-            </DesignLink>
-          </div>
-          <div className="relative mx-auto w-full max-w-md rounded-xl border border-brand-800/80 bg-brand-900/60 p-6 shadow-md">
-            <div className="flex items-center justify-between border-b border-brand-800/80 pb-3">
-              <span className="text-xs font-medium text-accent-300">Design Features</span>
-              <span className="text-xs text-slate-400">Interactive 3D</span>
-            </div>
-            <div className="mt-5 flex items-center justify-center rounded-lg border border-brand-800 bg-brand-900/80 py-8">
-              <Backpack className="h-24 w-24 stroke-[1.25] text-slate-200" aria-hidden="true" />
-            </div>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs text-slate-300">
-              <div className="rounded-lg border border-brand-800/60 bg-brand-900/40 p-2"><Palette className="mx-auto mb-1.5 h-4 w-4 text-accent-400" />Color</div>
-              <div className="rounded-lg border border-brand-800/60 bg-brand-900/40 p-2"><Layers className="mx-auto mb-1.5 h-4 w-4 text-accent-400" />Material</div>
-              <div className="rounded-lg border border-brand-800/60 bg-brand-900/40 p-2"><Shapes className="mx-auto mb-1.5 h-4 w-4 text-accent-400" />Features</div>
-              <div className="rounded-lg border border-brand-800/60 bg-brand-900/40 p-2"><Upload className="mx-auto mb-1.5 h-4 w-4 text-accent-400" />Logo</div>
-              <div className="rounded-lg border border-brand-800/60 bg-brand-900/40 p-2"><Type className="mx-auto mb-1.5 h-4 w-4 text-accent-400" />Text</div>
-              <div className="rounded-lg border border-brand-800/60 bg-brand-900/40 p-2"><Box className="mx-auto mb-1.5 h-4 w-4 text-accent-400" />3D view</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white py-14 sm:py-16" aria-labelledby="why-title">
+      <section className="bg-slate-50 py-14 sm:py-16" aria-labelledby="why-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold text-brand-700">Why Roopam</p>
             <h2 id="why-title" className="mt-2 font-display text-2xl font-semibold tracking-tight text-slate-900">Personal service and trusted bags</h2>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               [Tag, 'Trusted Bag Brands', 'Multiple established labels available through one physical store.'],
               [Briefcase, 'Bags for Different Needs', 'Travel, school, laptop and everyday accessory categories.'],
-              [Palette, 'Custom Bag Design', 'Build a personalized request with our interactive 3D designer.'],
-              [Store, 'Physical Store Support', 'Visit the store for assistance and final design confirmation.'],
+              [Store, 'Physical Store Support', 'Visit the store for personal guidance, sizing, and product availability.'],
             ].map(([Icon, title, text]) => {
               const FeatureIcon = Icon as typeof Tag
               return (

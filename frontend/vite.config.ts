@@ -18,7 +18,6 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks(id) {
             if (id.includes('node_modules')) {
-              if (id.includes('three') || id.includes('@react-three')) return 'three-vendor'
               if (id.includes('jspdf') || id.includes('html2canvas') || id.includes('dompurify') || id.includes('canvg')) return 'pdf-vendor'
               if (id.includes('react-dom') || id.includes('react-router') || id.includes('/react/')) return 'react-vendor'
               if (id.includes('@tanstack') || id.includes('axios')) return 'data-vendor'

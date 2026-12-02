@@ -12,6 +12,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import java.util.Optional;
 import static org.mockito.Mockito.when;
@@ -21,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(PhoneScannerController.class)
 @Import(PhoneScannerService.class)
+@TestPropertySource(properties = "app.features.lan-phone-scanner-enabled=true")
 class PhoneScannerControllerTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;

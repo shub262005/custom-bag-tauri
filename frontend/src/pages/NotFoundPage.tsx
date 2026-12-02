@@ -6,7 +6,7 @@ import { useAuth } from '../hooks/useAuth'
 
 export const NotFoundPage: React.FC = () => {
   const { user } = useAuth()
-  const home = user && user.role !== 'CUSTOMER' ? '/dashboard' : '/home'
+  const home = user ? '/dashboard' : '/home'
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6">
       <div className="p-4 bg-slate-100 text-slate-400 rounded-full mb-4">

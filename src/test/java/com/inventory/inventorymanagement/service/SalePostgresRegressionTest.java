@@ -13,7 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.transaction.TestTransaction;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -38,6 +41,7 @@ class SalePostgresRegressionTest {
     @Autowired InventoryTransactionRepository inventory;
     @Autowired SaleAuditHistoryRepository audits;
     @Autowired EntityManager em;
+    @Autowired PlatformTransactionManager txManager;
 
     Product first, second, third;
     String marker;
@@ -116,24 +120,55 @@ class SalePostgresRegressionTest {
 
     @Test
     void failedEditRollsBackStockItemsPaymentInventoryAndAudit() {
-        // Use an existing product so its original stock can be checked after the test transaction rolls back.
+        TransactionTemplate requiresNew = new TransactionTemplate(txManager);
+        requiresNew.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+
+        // Use a committed product (existing or created in a separate transaction) so original stock can be checked after rollback.
         Product existing = products.findAll().stream().filter(p -> !p.getSku().startsWith(marker)
-                && p.getStatus() == ProductStatus.ACTIVE && p.getStockQuantity() >= 3).findFirst().orElseThrow();
-        Long productId = existing.getId();
-        int before = existing.getStockQuantity();
-        SaleResponse original = create(today, PaymentMethod.CASH, item(existing, 1, "10"));
-        // Force a persistence failure after stock-delta work, not just an early validation failure.
-        assertThrows(RuntimeException.class, () -> {
-            service.updateSale(original.getId(), new SaleEditRequest(null, List.of(item(existing, 2, "10")),
-                    null, null, null, "x".repeat(256), true));
-            em.flush();
-        });
-        TestTransaction.flagForRollback();
-        TestTransaction.end();
-        assertEquals(before, products.findById(productId).orElseThrow().getStockQuantity());
-        assertFalse(sales.existsById(original.getId()));
-        assertTrue(inventory.findByReferenceIdOrderByCreatedAtAsc(original.getSaleNumber()).isEmpty());
-        assertTrue(audits.findBySaleIdOrderByCreatedAtDesc(original.getId()).isEmpty());
+                && p.getStatus() == ProductStatus.ACTIVE && p.getStockQuantity() >= 3).findFirst().orElse(null);
+        Long createdTempProductId = null;
+        Long createdTempCategoryId = null;
+        if (existing == null) {
+            String tempMarker = "TMP" + marker.substring(0, 12);
+            long[] ids = requiresNew.execute(status -> {
+                Category tempCat = categories.save(new Category("Temp " + tempMarker, CategoryStatus.ACTIVE));
+                Product tempProd = products.save(new Product(null, "Temp " + tempMarker, tempMarker,
+                        "BC" + tempMarker, tempCat, null, null, null, new BigDecimal("5.00"),
+                        new BigDecimal("10.00"), 20, 0, null, ProductStatus.ACTIVE, null, null));
+                return new long[]{tempCat.getId(), tempProd.getId()};
+            });
+            createdTempCategoryId = ids[0];
+            createdTempProductId = ids[1];
+            existing = products.findById(createdTempProductId).orElseThrow();
+        }
+
+        try {
+            Long productId = existing.getId();
+            int before = existing.getStockQuantity();
+            SaleResponse original = create(today, PaymentMethod.CASH, item(existing, 1, "10"));
+            // Force a persistence failure after stock-delta work, not just an early validation failure.
+            Product target = existing;
+            assertThrows(RuntimeException.class, () -> {
+                service.updateSale(original.getId(), new SaleEditRequest(null, List.of(item(target, 2, "10")),
+                        null, null, null, "x".repeat(256), true));
+                em.flush();
+            });
+            TestTransaction.flagForRollback();
+            TestTransaction.end();
+            assertEquals(before, products.findById(productId).orElseThrow().getStockQuantity());
+            assertFalse(sales.existsById(original.getId()));
+            assertTrue(inventory.findByReferenceIdOrderByCreatedAtAsc(original.getSaleNumber()).isEmpty());
+            assertTrue(audits.findBySaleIdOrderByCreatedAtDesc(original.getId()).isEmpty());
+        } finally {
+            if (createdTempProductId != null) {
+                Long pid = createdTempProductId;
+                Long cid = createdTempCategoryId;
+                requiresNew.executeWithoutResult(status -> {
+                    products.deleteById(pid);
+                    categories.deleteById(cid);
+                });
+            }
+        }
     }
 
     enum FilterCase { NONE, NUMBER, STATUS, START, END, RANGE, PAYMENT, NAME, SKU, BARCODE, COMBINED, NO_MATCH, ORDER }

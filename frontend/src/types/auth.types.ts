@@ -1,4 +1,4 @@
-export type UserRole = 'ADMIN' | 'INVENTORY_MANAGER' | 'CASHIER' | 'CUSTOMER'
+export type UserRole = 'ADMIN' | 'INVENTORY_MANAGER' | 'CASHIER'
 
 export interface AuthenticatedUser {
   id: number
@@ -13,12 +13,6 @@ export interface AuthResponse {
 }
 
 export interface LoginRequest {
-  email: string
-  password: string
-}
-
-export interface RegisterRequest {
-  name: string
   email: string
   password: string
 }

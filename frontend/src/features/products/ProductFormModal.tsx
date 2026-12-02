@@ -373,7 +373,7 @@ const ProductFormModalInner: React.FC<ProductFormModalProps> = ({
 
         {/* Row 3: Brand & Color */}
         <section aria-label="Register product barcode by scanning" className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
-          <div><h4 className="text-sm font-semibold text-slate-900">Scan a product label</h4><p className="mt-1 text-sm text-slate-500">Fill the barcode using a camera or your paired phone.</p></div>
+          <div><h4 className="text-sm font-semibold text-slate-900">Scan a product label</h4><p className="mt-1 text-sm text-slate-500">Fill the barcode using this device’s camera or a USB/HID barcode scanner.</p></div>
           <Button variant="secondary" size="sm" disabled={scannerDisabled} onClick={() => { setCameraError(''); setCameraOpen(value => !value) }}>{cameraOpen ? 'Stop camera' : 'Use this device’s camera'}</Button>
           {productsQuery.isPending && <p role="status" className="text-xs text-slate-600">Loading product codes…</p>}
           {productsQuery.isError && <ErrorAlert message="Could not load product codes for duplicate checking." onRetry={() => productsQuery.refetch()} />}
@@ -381,7 +381,7 @@ const ProductFormModalInner: React.FC<ProductFormModalProps> = ({
           {cameraError && <p role="alert" className="text-sm text-red-700">{cameraError}</p>}
           {scanNotice && <p role="status" className="text-sm text-emerald-700">{scanNotice}</p>}
           <PhoneScannerConnection key={productToEdit?.id ?? 'new-product'} label={isEditing ? `Products · edit ${productToEdit.name}` : 'Products · register new product'} disabled={scannerDisabled || (!isEditing && !!barcode.trim())} pauseReason={!isEditing && barcode.trim() && !scannerDisabled ? 'Barcode received · complete this product on the PC, then choose Save & Add Another to enable Scan next product on your phone.' : undefined} onScan={captureBarcode} />
-          <details className="text-xs leading-5 text-slate-500"><summary className="w-fit cursor-pointer font-medium text-slate-600">Scanning help</summary><p className="mt-2">Start a phone scan on the phone’s scanner page. The camera button above uses this device’s camera. Codes already used by another product are rejected. For multiple products, choose Save &amp; Add Another; your phone stays paired.</p></details>
+          <details className="text-xs leading-5 text-slate-500"><summary className="w-fit cursor-pointer font-medium text-slate-600">Scanning help</summary><p className="mt-2">The camera button above uses this device’s camera, or focus the Barcode field and scan with a USB/HID scanner. Codes already used by another product are rejected. For multiple products, choose Save &amp; Add Another.</p></details>
         </section>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

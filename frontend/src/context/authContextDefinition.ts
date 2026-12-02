@@ -1,12 +1,12 @@
 import { createContext } from 'react'
-import type { AuthenticatedUser, LoginRequest, RegisterRequest } from '../types'
+import type { AuthResponse, AuthenticatedUser, LoginRequest } from '../types'
 
 export interface AuthContextValue {
   user: AuthenticatedUser | null
   isAuthenticated: boolean
   isLoading: boolean
   login: (request: LoginRequest) => Promise<AuthenticatedUser>
-  register: (request: RegisterRequest) => Promise<AuthenticatedUser>
+  establishSession: (authResponse: AuthResponse) => AuthenticatedUser
   logout: () => void
   refreshUser: () => Promise<AuthenticatedUser | null>
 }

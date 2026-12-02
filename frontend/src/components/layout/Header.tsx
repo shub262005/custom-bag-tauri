@@ -12,7 +12,6 @@ export const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed }) => {
   const location = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
-  const isCustomer = user?.role === 'CUSTOMER'
   const isManagement = user?.role === 'ADMIN' || user?.role === 'INVENTORY_MANAGER'
 
   const handleLogout = () => {
@@ -33,9 +32,8 @@ export const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed }) => {
     if (pathname.startsWith('/purchases')) return 'Purchases'
     if (pathname.startsWith('/sales/pos')) return 'POS Register'
     if (pathname.startsWith('/sales')) return 'Sales'
-    if (pathname.startsWith('/my-custom-bags')) return 'My Custom Bag Requests'
-    if (pathname.startsWith('/custom-bag-requests')) return 'Custom Bag Requests'
-    if (pathname.startsWith('/custom-bag')) return 'Custom Bag Designer'
+    if (pathname.startsWith('/staff')) return 'Staff Accounts'
+    if (pathname.startsWith('/backups')) return 'Backup & Restore'
     if (pathname.startsWith('/reports')) return 'Reports'
     return 'Retail POS'
   }
@@ -74,18 +72,16 @@ export const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed }) => {
               <span className="font-medium">Stock Alerts</span>
             </Link>
         )}
-        {!isCustomer && (
-            <Link to="/sales/pos" className="hidden sm:block">
-              <Button
-                size="sm"
-                variant="primary"
-                leftIcon={<Plus className="w-3.5 h-3.5" />}
-                className="font-medium"
-              >
-                New Sale
-              </Button>
-            </Link>
-        )}
+        <Link to="/sales/pos" className="hidden sm:block">
+          <Button
+            size="sm"
+            variant="primary"
+            leftIcon={<Plus className="w-3.5 h-3.5" />}
+            className="font-medium"
+          >
+            New Sale
+          </Button>
+        </Link>
 
         <div className="flex items-center gap-2 pl-3 border-l border-slate-200">
           <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600">

@@ -54,17 +54,14 @@ class AuthorizationPostgresRegressionTest {
         String adminEmail = "admin-" + marker + "@roopam.local";
         String managerEmail = "manager-" + marker + "@roopam.local";
         String cashierEmail = "cashier-" + marker + "@roopam.local";
-        String customerEmail = "customer-" + marker + "@roopam.local";
 
         createUser(adminEmail, UserRole.ADMIN);
         createUser(managerEmail, UserRole.INVENTORY_MANAGER);
         createUser(cashierEmail, UserRole.CASHIER);
-        createUser(customerEmail, UserRole.CUSTOMER);
 
         String admin = login(adminEmail);
         String manager = login(managerEmail);
         String cashier = login(cashierEmail);
-        String customer = login(customerEmail);
 
         Category category = categories.save(new Category("Authz " + marker, CategoryStatus.ACTIVE));
         Product product = products.save(new Product(null, "Role bag " + marker, marker,
@@ -72,10 +69,8 @@ class AuthorizationPostgresRegressionTest {
                 new BigDecimal("100.00"), 20, 1, null, ProductStatus.ACTIVE, null, null));
         entityManager.flush();
 
-        mockMvc.perform(get("/api/v1/auth/me").header("Authorization", bearer(customer)))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("CUSTOMER"));
-        assertForbidden(get("/api/v1/products"), customer);
-        assertForbidden(get("/api/v1/sales"), customer);
+        mockMvc.perform(get("/api/v1/auth/me").header("Authorization", bearer(cashier)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("CASHIER"));
 
         mockMvc.perform(get("/api/v1/products").header("Authorization", bearer(cashier)))
                 .andExpect(status().isOk());

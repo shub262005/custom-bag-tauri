@@ -1,3 +1,5 @@
+import { apiUrl, getApiBaseUrlSync, isTauriApp } from '../../api/apiConfig.ts'
+
 export interface ScanOutcome { accepted: boolean; message: string }
 export interface RelayScan { id: string; code: string; status: 'PENDING' | 'ADDED' | 'REJECTED'; message: string; targetId: string }
 export interface RelayStatus { connected: boolean; accepting: boolean; expiresAt: string; scan: RelayScan | null; targetId: string; targetLabel: string }
@@ -15,7 +17,9 @@ export async function deviceRequest<T>(id: string, action: string, token?: strin
   else signal?.addEventListener('abort', cancel, { once: true })
   const timeout = setTimeout(() => controller.abort(new Error('PC connection timed out. Retrying…')), 10000)
   try {
-    const response = await fetch(`/api/v1/scanner/device/${encodeURIComponent(id)}/${action}`, {
+    const path = `/scanner/device/${encodeURIComponent(id)}/${action}`
+    const endpoint = isTauriApp() ? await apiUrl(path) : `${getApiBaseUrlSync()}${path}`
+    const response = await fetch(endpoint, {
       method: body === undefined ? 'GET' : 'POST', signal: controller.signal,
       headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { 'X-Scanner-Token': token } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store',

@@ -3,6 +3,8 @@ package com.inventory.inventorymanagement.security;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.inventory.inventorymanagement.entity.AppUser;
+import com.inventory.inventorymanagement.entity.UserRole;
+import com.inventory.inventorymanagement.entity.UserStatus;
 import com.inventory.inventorymanagement.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -35,22 +37,11 @@ class AuthPostgresRegressionTest {
     @Autowired PasswordEncoder passwordEncoder;
 
     @Test
-    void registrationLoginAndMeUseRealPostgresAndBcrypt() throws Exception {
+    void loginAndMeUseRealPostgresAndBcrypt() throws Exception {
         String email = "auth-postgres-regression@roopam.local";
         String password = "Regression!2026";
-
-        String registration = mockMvc.perform(post("/api/v1/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"name":"Postgres Regression","email":"AUTH-POSTGRES-REGRESSION@ROOPAM.LOCAL",
-                                 "password":"Regression!2026","role":"ADMIN"}
-                                """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.email").value(email))
-                .andExpect(jsonPath("$.role").value("CUSTOMER"))
-                .andExpect(jsonPath("$.passwordHash").doesNotExist())
-                .andReturn().getResponse().getContentAsString();
-        assertFalse(registration.contains(password));
+        users.saveAndFlush(new AppUser("Postgres Regression", email, passwordEncoder.encode(password),
+                UserRole.CASHIER, UserStatus.ACTIVE));
 
         AppUser persisted = users.findByEmail(email).orElseThrow();
         assertNotEquals(password, persisted.getPasswordHash());
@@ -59,9 +50,10 @@ class AuthPostgresRegressionTest {
 
         String loginBody = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"auth-postgres-regression@roopam.local\",\"password\":\"Regression!2026\"}"))
+                        .content("{\"email\":\"AUTH-POSTGRES-REGRESSION@ROOPAM.LOCAL\",\"password\":\"Regression!2026\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty())
+                .andExpect(jsonPath("$.user.role").value("CASHIER"))
                 .andExpect(jsonPath("$.user.passwordHash").doesNotExist())
                 .andReturn().getResponse().getContentAsString();
         JsonNode login = objectMapper.readTree(loginBody);

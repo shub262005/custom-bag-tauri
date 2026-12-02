@@ -12,7 +12,7 @@ import {
   getStoredToken,
   storeToken,
 } from '../auth/authStorage'
-import type { AuthenticatedUser, LoginRequest, RegisterRequest } from '../types'
+import type { AuthResponse, AuthenticatedUser, LoginRequest } from '../types'
 import { AuthContext, type AuthContextValue } from './authContextDefinition'
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -84,24 +84,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized)
   }, [clearSession])
 
-  const login = useCallback(async (request: LoginRequest): Promise<AuthenticatedUser> => {
-    const response = await authApi.login(request)
+  const establishSession = useCallback((response: AuthResponse): AuthenticatedUser => {
     storeToken(response.token)
     setUser(response.user)
     return response.user
   }, [])
 
-  const register = useCallback((request: RegisterRequest) => authApi.register(request), [])
+  const login = useCallback(async (request: LoginRequest): Promise<AuthenticatedUser> => {
+    const response = await authApi.login(request)
+    return establishSession(response)
+  }, [establishSession])
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
     isAuthenticated: Boolean(user && getStoredToken()),
     isLoading,
     login,
-    register,
+    establishSession,
     logout: clearSession,
     refreshUser,
-  }), [user, isLoading, login, register, clearSession, refreshUser])
+  }), [user, isLoading, login, establishSession, clearSession, refreshUser])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

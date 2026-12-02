@@ -26,7 +26,7 @@ class JwtTokenServiceTest {
     void setUp() {
         config = new SecurityConfig();
         key = config.jwtSecretKey("test-only-secret-key-that-is-long-enough-for-hs256");
-        user = new AppUser("Customer", "customer@example.com", "unused", UserRole.CUSTOMER,
+        user = new AppUser("Cashier", "cashier@example.com", "unused", UserRole.CASHIER,
                 UserStatus.ACTIVE);
         user.setId(42L);
     }
@@ -35,9 +35,9 @@ class JwtTokenServiceTest {
     void validTokenContainsMinimalIdentityClaims() {
         JwtTokenService service = serviceWithTtl(Duration.ofHours(8));
         var jwt = service.decode(service.generate(user));
-        assertEquals("customer@example.com", jwt.getSubject());
+        assertEquals("cashier@example.com", jwt.getSubject());
         assertEquals(42L, ((Number) jwt.getClaim("uid")).longValue());
-        assertEquals("CUSTOMER", jwt.getClaimAsString("role"));
+        assertEquals("CASHIER", jwt.getClaimAsString("role"));
         assertNotNull(jwt.getExpiresAt());
     }
 

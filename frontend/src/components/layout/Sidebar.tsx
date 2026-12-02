@@ -15,10 +15,9 @@ import {
   History,
   Clock,
   Users,
+  UserCog,
+  HardDriveDownload,
   BarChart3,
-  Palette,
-  ClipboardList,
-  ClipboardCheck,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -33,7 +32,6 @@ export interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse }) => {
   const { user } = useAuth()
   const location = useLocation()
-  const isCustomer = user?.role === 'CUSTOMER'
   const isManagement = user?.role === 'ADMIN' || user?.role === 'INVENTORY_MANAGER'
 
   const [productsOpen, setProductsOpen] = useState(true)
@@ -136,9 +134,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
         </div>
 
         {/* SECTION: OPERATIONS (Staff Only) */}
-        {!isCustomer && (
-          <div className="pt-2 border-t border-sidebar-line/70">
-            {!isCollapsed && <p className={sectionHeadingClass}>Operations</p>}
+        <div className="pt-2 border-t border-sidebar-line/70">
+          {!isCollapsed && <p className={sectionHeadingClass}>Operations</p>}
             <div className="space-y-1.5 mt-1">
               <NavLink to="/dashboard" className={navItemClass} title="Dashboard">
                 {({ isActive }) => (
@@ -230,10 +227,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
               </NavLink>
             </div>
           </div>
-        )}
 
         {/* SECTION: CATALOG & INVENTORY (Management Only) */}
-        {!isCustomer && isManagement && (
+        {isManagement && (
           <div className="pt-2 border-t border-sidebar-line/70">
             {!isCollapsed && <p className={sectionHeadingClass}>Catalog & Stock</p>}
             <div className="space-y-1.5 mt-1">
@@ -386,49 +382,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
           </div>
         )}
 
-        {/* SECTION: STUDIO & WORKSHOP */}
-        <div className="pt-2 border-t border-sidebar-line/70">
-          {!isCollapsed && <p className={sectionHeadingClass}>Studio & Craft</p>}
-          <div className="space-y-1.5 mt-1">
-            {(isCustomer || isManagement) && (
-              <NavLink to="/custom-bag" className={navItemClass} title="Custom Bag Studio">
-                {({ isActive }) => (
-                  <>
-                    <span className={iconTileClass(isActive)}>
-                      <Palette className="w-3.5 h-3.5 text-accent-600" />
-                    </span>
-                    {!isCollapsed && <span>Custom Bag Studio</span>}
-                  </>
-                )}
-              </NavLink>
-            )}
-            {isCustomer && (
-              <NavLink to="/my-custom-bags" className={navItemClass} title="My Custom Bag Requests">
-                {({ isActive }) => (
-                  <>
-                    <span className={iconTileClass(isActive)}>
-                      <ClipboardList className="w-3.5 h-3.5" />
-                    </span>
-                    {!isCollapsed && <span>My Requests</span>}
-                  </>
-                )}
-              </NavLink>
-            )}
-            {user?.role === 'ADMIN' && (
-              <NavLink to="/custom-bag-requests" className={navItemClass} title="Custom Bag Requests">
-                {({ isActive }) => (
-                  <>
-                    <span className={iconTileClass(isActive)}>
-                      <ClipboardCheck className="w-3.5 h-3.5" />
-                    </span>
-                    {!isCollapsed && <span>Bag Requests</span>}
-                  </>
-                )}
-              </NavLink>
-            )}
-          </div>
-        </div>
-
         {/* SECTION: ANALYTICS (Management Only) */}
         {isManagement && (
           <div className="pt-2 border-t border-sidebar-line/70">
@@ -441,6 +394,35 @@ export const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggleCollapse 
                       <BarChart3 className="w-3.5 h-3.5" />
                     </span>
                     {!isCollapsed && <span>Reports & Summary</span>}
+                  </>
+                )}
+              </NavLink>
+            </div>
+          </div>
+        )}
+
+        {/* SECTION: ADMINISTRATION (Admin Only) */}
+        {user?.role === 'ADMIN' && (
+          <div className="pt-2 border-t border-sidebar-line/70">
+            {!isCollapsed && <p className={sectionHeadingClass}>Administration</p>}
+            <div className="space-y-1.5 mt-1">
+              <NavLink to="/staff" className={navItemClass} title="Staff Accounts">
+                {({ isActive }) => (
+                  <>
+                    <span className={iconTileClass(isActive)}>
+                      <UserCog className="w-3.5 h-3.5" />
+                    </span>
+                    {!isCollapsed && <span>Staff Accounts</span>}
+                  </>
+                )}
+              </NavLink>
+              <NavLink to="/backups" className={navItemClass} title="Backup & Restore">
+                {({ isActive }) => (
+                  <>
+                    <span className={iconTileClass(isActive)}>
+                      <HardDriveDownload className="w-3.5 h-3.5" />
+                    </span>
+                    {!isCollapsed && <span>Backup &amp; Restore</span>}
                   </>
                 )}
               </NavLink>

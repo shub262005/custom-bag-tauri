@@ -8,7 +8,7 @@ CREATE TABLE users (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_users_email_normalized CHECK (email = LOWER(email)),
-    CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'INVENTORY_MANAGER', 'CASHIER', 'CUSTOMER')),
+    CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'INVENTORY_MANAGER', 'CASHIER')),
     CONSTRAINT chk_users_status CHECK (status IN ('ACTIVE', 'INACTIVE'))
 );
 

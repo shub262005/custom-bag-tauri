@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { ClipboardList, Home, LayoutDashboard, LogOut, MapPin, Menu, Palette, X } from 'lucide-react'
+import { Home, LayoutDashboard, LogOut, MapPin, Menu, X } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { storefrontConfig } from '../../config/storefrontConfig'
+import { ExternalLink } from '../common/ExternalLink'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150 select-none ${
@@ -16,8 +17,6 @@ export function CustomerLayout() {
   const navigate = useNavigate()
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const isCustomer = user?.role === 'CUSTOMER'
-  const canDesign = !user || isCustomer || user.role === 'ADMIN' || user.role === 'INVENTORY_MANAGER'
   const isHome = location.pathname === '/home'
 
   const closeMenu = () => setMobileOpen(false)
@@ -47,39 +46,25 @@ export function CustomerLayout() {
 
           <nav
             className="hidden items-center gap-1 md:flex"
-            aria-label="Customer navigation"
+            aria-label="Storefront navigation"
           >
             <NavLink to="/home" className={navClass}>
               <Home className="h-4 w-4" />
               <span>Home</span>
             </NavLink>
-            {canDesign && (
-              <NavLink to="/custom-bag" className={navClass}>
-                <Palette className="h-4 w-4" />
-                <span>Custom Bag</span>
-              </NavLink>
-            )}
-            {isCustomer && (
-              <NavLink to="/my-custom-bags" className={navClass}>
-                <ClipboardList className="h-4 w-4" />
-                <span>My Requests</span>
-              </NavLink>
-            )}
           </nav>
 
           <div className="hidden items-center gap-2.5 md:flex">
             {user ? (
               <>
-                {!isCustomer && (
-                  <Link
-                    to="/dashboard"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50/90 px-3.5 py-2 text-xs sm:text-sm font-semibold text-brand-700 shadow-2xs hover:bg-brand-700 hover:text-white hover:border-brand-700 hover:shadow-xs transition-all"
-                    title="Open Staff POS & Management Dashboard"
-                  >
-                    <LayoutDashboard className="h-3.5 w-3.5" />
-                    <span>Staff Dashboard</span>
-                  </Link>
-                )}
+                <Link
+                  to="/dashboard"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50/90 px-3.5 py-2 text-xs sm:text-sm font-semibold text-brand-700 shadow-2xs hover:bg-brand-700 hover:text-white hover:border-brand-700 hover:shadow-xs transition-all"
+                  title="Open Staff POS & Management Dashboard"
+                >
+                  <LayoutDashboard className="h-3.5 w-3.5" />
+                  <span>Staff Dashboard</span>
+                </Link>
                 <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 shadow-2xs">
                   <div className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-200 text-accent-900 font-bold text-[10px]">
                     {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
@@ -97,20 +82,12 @@ export function CustomerLayout() {
                 </button>
               </>
             ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900 transition-colors"
-                >
-                  Log in
-                </Link>
-                <Link
-                  to="/register"
-                  className="rounded-xl bg-brand-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-brand-950/15 hover:bg-brand-800 transition-colors"
-                >
-                  Create account
-                </Link>
-              </>
+              <Link
+                to="/login"
+                className="rounded-xl bg-brand-700 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-brand-950/15 hover:bg-brand-800 transition-colors"
+              >
+                Staff Log in
+              </Link>
             )}
           </div>
 
@@ -121,36 +98,22 @@ export function CustomerLayout() {
 
         {mobileOpen && (
           <div id="customer-mobile-menu" className="border-t border-slate-200 bg-white px-4 py-4 shadow-md md:hidden">
-            <nav className="mx-auto flex max-w-7xl flex-col gap-1.5" aria-label="Mobile customer navigation">
+            <nav className="mx-auto flex max-w-7xl flex-col gap-1.5" aria-label="Mobile storefront navigation">
               <NavLink to="/home" className={navClass} onClick={closeMenu}>
                 <Home className="h-4 w-4" />
                 <span>Home</span>
               </NavLink>
-              {canDesign && (
-                <NavLink to="/custom-bag" className={navClass} onClick={closeMenu}>
-                  <Palette className="h-4 w-4" />
-                  <span>Custom Bag Designer</span>
-                </NavLink>
-              )}
-              {isCustomer && (
-                <NavLink to="/my-custom-bags" className={navClass} onClick={closeMenu}>
-                  <ClipboardList className="h-4 w-4" />
-                  <span>My Requests</span>
-                </NavLink>
-              )}
               <div className="mt-3 flex items-center gap-2 border-t border-slate-200 pt-3">
                 {user ? (
                   <>
-                    {!isCustomer && (
-                      <Link
-                        to="/dashboard"
-                        onClick={closeMenu}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-center text-sm font-semibold text-brand-700"
-                      >
-                        <LayoutDashboard className="h-3.5 w-3.5" />
-                        <span>Staff Dashboard</span>
-                      </Link>
-                    )}
+                    <Link
+                      to="/dashboard"
+                      onClick={closeMenu}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-center text-sm font-semibold text-brand-700"
+                    >
+                      <LayoutDashboard className="h-3.5 w-3.5" />
+                      <span>Staff Dashboard</span>
+                    </Link>
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -160,22 +123,13 @@ export function CustomerLayout() {
                     </button>
                   </>
                 ) : (
-                  <>
-                    <Link
-                      to="/login"
-                      onClick={closeMenu}
-                      className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-center text-sm font-medium text-slate-700"
-                    >
-                      Log in
-                    </Link>
-                    <Link
-                      to="/register"
-                      onClick={closeMenu}
-                      className="flex-1 rounded-xl bg-brand-700 px-3 py-2 text-center text-sm font-semibold text-white shadow-xs"
-                    >
-                      Register
-                    </Link>
-                  </>
+                  <Link
+                    to="/login"
+                    onClick={closeMenu}
+                    className="flex-1 rounded-xl bg-brand-700 px-3 py-2 text-center text-sm font-semibold text-white shadow-xs"
+                  >
+                    Staff Log in
+                  </Link>
                 )}
               </div>
             </nav>
@@ -195,16 +149,14 @@ export function CustomerLayout() {
             {storefrontConfig.address && (
               <p className="mt-3 text-sm text-slate-300">
                 {storefrontConfig.mapsUrl ? (
-                  <a
+                  <ExternalLink
                     href={storefrontConfig.mapsUrl}
-                    target="_blank"
-                    rel="noreferrer"
                     className="inline-flex items-center gap-1.5 hover:text-white underline-offset-2 hover:underline transition-colors"
                     title="Open shop location in Google Maps"
                   >
                     <MapPin className="h-4 w-4 shrink-0 text-accent-400" />
                     <span>{storefrontConfig.address}</span>
-                  </a>
+                  </ExternalLink>
                 ) : (
                   <span className="inline-flex items-center gap-1.5">
                     <MapPin className="h-4 w-4 shrink-0 text-accent-400" />
@@ -215,16 +167,17 @@ export function CustomerLayout() {
             )}
           </div>
           <div>
-            <p className="text-xs font-semibold text-accent-400 uppercase tracking-wide">Customer links</p>
+            <p className="text-xs font-semibold text-accent-400 uppercase tracking-wide">Store links</p>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
               <Link to="/home" className="hover:text-white transition-colors">Home</Link>
-              {canDesign && <Link to="/custom-bag" className="hover:text-white transition-colors">Custom Bag Designer</Link>}
-              {isCustomer && <Link to="/my-custom-bags" className="hover:text-white transition-colors">My Requests</Link>}
+              <Link to={user ? '/dashboard' : '/login'} className="hover:text-white transition-colors">
+                {user ? 'Staff Dashboard' : 'Staff Log in'}
+              </Link>
             </div>
           </div>
         </div>
         <div className="border-t border-brand-900/60 px-4 py-4 text-center text-xs text-slate-400">
-          © {new Date().getFullYear()} {storefrontConfig.storeName}. In-store discovery and custom bag requests.
+          © {new Date().getFullYear()} {storefrontConfig.storeName}. Physical retail storefront &amp; inventory.
         </div>
       </footer>
     </div>

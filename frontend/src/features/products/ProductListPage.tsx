@@ -27,6 +27,21 @@ import type { ProductResponse, ProductStatus } from '../../types'
 // Image column visibility toggle (retained in code for easy re-enabling)
 const SHOW_IMAGE_COLUMN = false
 
+const ProductThumbnail: React.FC<{ imageUrl?: string | null; name: string }> = ({ imageUrl, name }) => {
+  const [failed, setFailed] = useState(false)
+  if (!imageUrl || failed) {
+    return <Package className="w-4 h-4 text-slate-400" />
+  }
+  return (
+    <img
+      src={imageUrl}
+      alt={name}
+      className="w-full h-full object-cover"
+      onError={() => setFailed(true)}
+    />
+  )
+}
+
 export const ProductListPage: React.FC = () => {
   const toast = useToast()
 
@@ -286,20 +301,7 @@ export const ProductListPage: React.FC = () => {
                     {SHOW_IMAGE_COLUMN && (
                       <TableCell className="text-center p-2">
                         <div className="w-9 h-9 rounded border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden mx-auto">
-                          {product.imageUrl ? (
-                            <img
-                              src={product.imageUrl}
-                              alt={product.name}
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                // Replace broken image with fallback icon
-                                ;(e.currentTarget as HTMLElement).style.display = 'none'
-                                e.currentTarget.parentElement?.classList.add('fallback-icon')
-                              }}
-                            />
-                          ) : (
-                            <Package className="w-4 h-4 text-slate-400" />
-                          )}
+                          <ProductThumbnail imageUrl={product.imageUrl} name={product.name} />
                         </div>
                       </TableCell>
                     )}

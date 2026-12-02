@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -15,9 +16,15 @@ import org.springframework.web.server.ResponseStatusException;
 public class PhoneScannerController {
     private final PhoneScannerService service;
     private final CurrentUserService currentUser;
-    public PhoneScannerController(PhoneScannerService service, CurrentUserService currentUser) {
+    private final boolean lanPhoneScannerEnabled;
+
+    public PhoneScannerController(
+            PhoneScannerService service,
+            CurrentUserService currentUser,
+            @Value("${app.features.lan-phone-scanner-enabled:false}") boolean lanPhoneScannerEnabled) {
         this.service = service;
         this.currentUser = currentUser;
+        this.lanPhoneScannerEnabled = lanPhoneScannerEnabled;
     }
 
     public record PollRequest(boolean accepting, @NotBlank @Size(max = 100) String targetId, @NotBlank @Size(max = 200) String targetLabel) {}
@@ -26,7 +33,12 @@ public class PhoneScannerController {
     public record AckRequest(boolean accepted, @NotBlank @Size(max = 300) String message) {}
 
     @ModelAttribute
-    public void noCache(HttpServletResponse response) { response.setHeader("Cache-Control", "no-store"); }
+    public void ensureEnabledAndNoCache(HttpServletResponse response) {
+        if (!lanPhoneScannerEnabled) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "LAN phone scanner is disabled.");
+        }
+        response.setHeader("Cache-Control", "no-store");
+    }
 
     @PostMapping("/sessions")
     @ResponseStatus(HttpStatus.CREATED)

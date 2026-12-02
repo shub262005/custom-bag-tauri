@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { axiosClient } from '../../api/axiosClient'
+import { getApiBaseUrlSync } from '../../api/apiConfig'
 import { getStoredToken } from '../../auth/authStorage'
 import { getErrorMessage } from '../../api/errorParser'
 import { phoneOrigin, type Pairing, type RelayStatus, type ScanOutcome } from '../../features/scanner/scannerApi'
@@ -11,7 +12,7 @@ import { createSerialPoller } from '../../features/scanner/serialPoller'
 import { Smartphone, X, QrCode } from 'lucide-react'
 
 export function PhoneScannerHost() {
-  const { target, getTarget, expanded, show, hide, phoneConnected, setPhoneConnected } = usePhoneScanner()
+  const { lanScannerEnabled, target, getTarget, expanded, show, hide, phoneConnected, setPhoneConnected } = usePhoneScanner()
   const disabled = !target || target.disabled
   const [origin, setOrigin] = useState<string>(import.meta.env.VITE_PHONE_ORIGIN || (window.location.protocol === 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) ? window.location.origin : ''))
   const [session, setSession] = useState<Pairing | null>(null)
@@ -50,7 +51,7 @@ export function PhoneScannerHost() {
     const controller = new AbortController()
     const close = () => {
       const token = getStoredToken()
-      if (token) void fetch(`/api/v1/scanner/sessions/${session.id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {})
+      if (token) void fetch(`${getApiBaseUrlSync()}/scanner/sessions/${session.id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` }, keepalive: true }).catch(() => {})
     }
     async function poll() {
       try {
@@ -89,6 +90,7 @@ export function PhoneScannerHost() {
 
   const connectionLabel = !session ? 'Not paired' : !phoneConnected ? status.startsWith('Connection interrupted') ? 'Reconnecting' : 'Waiting for phone' : disabled ? 'Paused' : 'Ready'
   const badgeColor = phoneConnected && !disabled ? 'bg-emerald-50 text-emerald-700' : session ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-500'
+  if (!lanScannerEnabled) return null
   if (!target && !session && !expanded && !error) return null
 
   return <section aria-label="Persistent phone scanner" className={expanded ? 'fixed right-4 top-16 z-[70] max-h-[80dvh] w-[min(380px,calc(100vw-32px))] overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 shadow-xl' : 'mb-5 rounded-lg border border-slate-200 bg-white px-4 py-3'}>

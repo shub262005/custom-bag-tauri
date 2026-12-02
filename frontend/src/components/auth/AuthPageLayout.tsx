@@ -5,9 +5,9 @@ interface AuthPageLayoutProps {
   title: string
   description: string
   children: React.ReactNode
-  footerText: string
-  footerLinkText: string
-  footerLinkTo: string
+  footerText?: string
+  footerLinkText?: string
+  footerLinkTo?: string
   footerLinkState?: unknown
 }
 
@@ -40,12 +40,14 @@ export const AuthPageLayout: React.FC<AuthPageLayoutProps> = ({
         {children}
       </section>
 
-      <p className="text-center text-sm text-slate-600 mt-5">
-        {footerText}{' '}
-        <Link to={footerLinkTo} state={footerLinkState} className="font-semibold text-brand-600 hover:text-brand-700">
-          {footerLinkText}
-        </Link>
-      </p>
+      {footerLinkText && footerLinkTo && (
+        <p className="text-center text-sm text-slate-600 mt-5">
+          {footerText}{' '}
+          <Link to={footerLinkTo} state={footerLinkState} className="font-semibold text-brand-600 hover:text-brand-700">
+            {footerLinkText}
+          </Link>
+        </p>
+      )}
     </div>
   </main>
 )

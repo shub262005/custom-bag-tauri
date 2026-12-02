@@ -12,7 +12,7 @@
 	<artifactId>inventory-management</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>inventory-management</name>
-	<description>Inventory Management System Backend</description>
+	<description>Roopam Bag Mall Offline Desktop Inventory and POS Management Backend</description>
 
 	<properties>
 		<java.version>21</java.version>

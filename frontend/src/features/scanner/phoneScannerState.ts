@@ -3,6 +3,7 @@ import type { ScanOutcome } from './scannerApi'
 
 export interface ScannerTarget { id: string; label: string; disabled: boolean; onScan: (code: string) => ScanOutcome }
 export interface ScannerContextValue {
+  lanScannerEnabled: boolean
   target: Omit<ScannerTarget, 'onScan'> | null
   getTarget: () => ScannerTarget | null
   register: (get: () => ScannerTarget) => () => void

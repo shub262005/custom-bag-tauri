@@ -4,7 +4,6 @@ import com.inventory.inventorymanagement.dto.*;
 import com.inventory.inventorymanagement.entity.AppUser;
 import com.inventory.inventorymanagement.entity.UserRole;
 import com.inventory.inventorymanagement.entity.UserStatus;
-import com.inventory.inventorymanagement.exception.DuplicateResourceException;
 import com.inventory.inventorymanagement.repository.UserRepository;
 import com.inventory.inventorymanagement.security.JwtTokenService;
 import com.inventory.inventorymanagement.service.AuthService;
@@ -33,53 +32,18 @@ class AuthControllerTest {
 
     @BeforeEach
     void setUp() {
-        user = new AppUser("Customer", "customer@example.com", "$2a$10$not-returned",
-                UserRole.CUSTOMER, UserStatus.ACTIVE);
+        user = new AppUser("Cashier", "cashier@example.com", "$2a$10$not-returned",
+                UserRole.CASHIER, UserStatus.ACTIVE);
         user.setId(11L);
-    }
-
-    @Test
-    void registerReturnsCreatedCustomerAndIgnoresClientRole() throws Exception {
-        when(authService.register(any())).thenReturn(new UserResponse(11L, "Customer",
-                "customer@example.com", UserRole.CUSTOMER));
-        mockMvc.perform(post("/api/v1/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"name":"Customer","email":"customer@example.com",
-                                 "password":"password123","role":"ADMIN"}
-                                """))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.role").value("CUSTOMER"))
-                .andExpect(jsonPath("$.password").doesNotExist())
-                .andExpect(jsonPath("$.passwordHash").doesNotExist());
-    }
-
-    @Test
-    void duplicateRegistrationReturnsConflict() throws Exception {
-        when(authService.register(any())).thenThrow(new DuplicateResourceException("An account with this email already exists"));
-        mockMvc.perform(post("/api/v1/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Customer\",\"email\":\"customer@example.com\",\"password\":\"password123\"}"))
-                .andExpect(status().isConflict());
-    }
-
-    @Test
-    void invalidEmailAndShortPasswordReturnValidationErrors() throws Exception {
-        mockMvc.perform(post("/api/v1/auth/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\":\"Customer\",\"email\":\"invalid\",\"password\":\"short\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.validationErrors.email").exists())
-                .andExpect(jsonPath("$.validationErrors.password").exists());
     }
 
     @Test
     void loginReturnsTokenAndSafeUser() throws Exception {
         when(authService.login(any())).thenReturn(new AuthResponse("signed.jwt.token",
-                new UserResponse(11L, "Customer", "customer@example.com", UserRole.CUSTOMER)));
+                new UserResponse(11L, "Cashier", "cashier@example.com", UserRole.CASHIER)));
         mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"customer@example.com\",\"password\":\"password123\"}"))
+                        .content("{\"email\":\"cashier@example.com\",\"password\":\"password123\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").value("signed.jwt.token"))
                 .andExpect(jsonPath("$.user.passwordHash").doesNotExist());
@@ -92,8 +56,8 @@ class AuthControllerTest {
                         .header("Authorization", "Bearer " + tokenService.generate(user)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(11))
-                .andExpect(jsonPath("$.email").value("customer@example.com"))
-                .andExpect(jsonPath("$.role").value("CUSTOMER"));
+                .andExpect(jsonPath("$.email").value("cashier@example.com"))
+                .andExpect(jsonPath("$.role").value("CASHIER"));
     }
 
     @Test
